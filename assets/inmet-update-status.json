@@ -238,13 +238,13 @@
       "skipped_files": 0,
       "source_sha256": "e50640dee9556273fcdf02874fc88518c5a82a377e3780eb0fcdf202cb9006fd",
       "processed_utc": "2026-11-06T18:09:32.114103+00:00",
-      "last_success_utc": "2026-11-28T19:00:05.673616+00:00",
-      "checked_utc": "2026-11-28T19:00:05.673616+00:00",
+      "last_success_utc": "2026-11-29T19:26:43.029405+00:00",
+      "checked_utc": "2026-11-29T19:26:43.029405+00:00",
       "status": "unchanged",
       "last_check_ok": true
     }
   ],
-  "checked_utc": "2026-11-28T19:00:58.490543+00:00",
-  "last_success_utc": "2026-11-28T19:00:05.673616+00:00",
+  "checked_utc": "2026-11-29T19:27:32.597009+00:00",
+  "last_success_utc": "2026-11-29T19:26:43.029405+00:00",
   "status": "ok"
 }
