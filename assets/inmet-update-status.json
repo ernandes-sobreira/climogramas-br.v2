@@ -239,12 +239,347 @@
       "source_sha256": "e50640dee9556273fcdf02874fc88518c5a82a377e3780eb0fcdf202cb9006fd",
       "processed_utc": "2026-11-06T18:09:32.114103+00:00",
       "last_success_utc": "2026-12-03T13:37:09.164890+00:00",
-      "checked_utc": "2026-12-03T13:37:09.164890+00:00",
-      "status": "unchanged",
-      "last_check_ok": true
+      "checked_utc": "2026-12-04T19:47:33.895311+00:00",
+      "status": "regression_preserved",
+      "last_check_ok": false,
+      "error": "RegressionError",
+      "rejected_source_sha256": "8fd87317d9367402472c2326fba452e00ece8910fb449f162706b3f7561723e0",
+      "regressions": [
+        {
+          "station": "A866",
+          "missing_from_candidate": true
+        },
+        {
+          "station": "A773",
+          "missing_from_candidate": true
+        },
+        {
+          "station": "A829",
+          "reasons": [
+            {
+              "month": "10",
+              "variable": "wind",
+              "previous_hours": 699,
+              "candidate_hours": 602
+            }
+          ]
+        },
+        {
+          "station": "A215",
+          "reasons": [
+            {
+              "month": "3",
+              "variable": "press",
+              "previous_hours": 744,
+              "candidate_hours": 636
+            },
+            {
+              "month": "4",
+              "variable": "press",
+              "previous_hours": 706,
+              "candidate_hours": 570
+            },
+            {
+              "month": "5",
+              "variable": "press",
+              "previous_hours": 733,
+              "candidate_hours": 664
+            },
+            {
+              "month": "6",
+              "variable": "press",
+              "previous_hours": 711,
+              "candidate_hours": 610
+            },
+            {
+              "month": "7",
+              "variable": "press",
+              "previous_hours": 744,
+              "candidate_hours": 570
+            },
+            {
+              "month": "10",
+              "variable": "press",
+              "previous_hours": 737,
+              "candidate_hours": 553
+            }
+          ]
+        },
+        {
+          "station": "A938",
+          "missing_from_candidate": true
+        },
+        {
+          "station": "A405",
+          "missing_from_candidate": true
+        },
+        {
+          "station": "A894",
+          "reasons": [
+            {
+              "month": "10",
+              "variable": "rad",
+              "previous_hours": 562,
+              "candidate_hours": 334
+            }
+          ]
+        },
+        {
+          "station": "B815",
+          "reasons": [
+            {
+              "month": "9",
+              "variable": "temp",
+              "previous_hours": 716,
+              "candidate_hours": 259
+            },
+            {
+              "month": "9",
+              "variable": "press",
+              "previous_hours": 716,
+              "candidate_hours": 185
+            },
+            {
+              "month": "9",
+              "variable": "wind",
+              "previous_hours": 720,
+              "candidate_hours": 660
+            },
+            {
+              "month": "10",
+              "variable": "press",
+              "previous_hours": 744,
+              "candidate_hours": 0
+            }
+          ]
+        },
+        {
+          "station": "A853",
+          "reasons": [
+            {
+              "month": "10",
+              "variable": "press",
+              "previous_hours": 719,
+              "candidate_hours": 604
+            }
+          ]
+        },
+        {
+          "station": "A240",
+          "missing_from_candidate": true
+        },
+        {
+          "station": "B857",
+          "reasons": [
+            {
+              "month": "7",
+              "variable": "rad",
+              "previous_hours": 32,
+              "candidate_hours": 0
+            },
+            {
+              "month": "8",
+              "variable": "rad",
+              "previous_hours": 295,
+              "candidate_hours": 1
+            },
+            {
+              "month": "9",
+              "variable": "rad",
+              "previous_hours": 280,
+              "candidate_hours": 0
+            },
+            {
+              "month": "10",
+              "variable": "rad",
+              "previous_hours": 278,
+              "candidate_hours": 0
+            }
+          ]
+        },
+        {
+          "station": "B853",
+          "reasons": [
+            {
+              "month": "9",
+              "variable": "wind",
+              "previous_hours": 695,
+              "candidate_hours": 0
+            },
+            {
+              "month": "10",
+              "variable": "wind",
+              "previous_hours": 736,
+              "candidate_hours": 0
+            }
+          ]
+        },
+        {
+          "station": "B859",
+          "reasons": [
+            {
+              "month": "10",
+              "variable": "wind",
+              "previous_hours": 744,
+              "candidate_hours": 477
+            }
+          ]
+        },
+        {
+          "station": "A746",
+          "reasons": [
+            {
+              "month": "10",
+              "variable": "rad",
+              "previous_hours": 416,
+              "candidate_hours": 336
+            }
+          ]
+        },
+        {
+          "station": "B846",
+          "reasons": [
+            {
+              "month": "10",
+              "variable": "wind",
+              "previous_hours": 708,
+              "candidate_hours": 583
+            }
+          ]
+        },
+        {
+          "station": "A218",
+          "missing_from_candidate": true
+        },
+        {
+          "station": "A344",
+          "missing_from_candidate": true
+        },
+        {
+          "station": "A451",
+          "missing_from_candidate": true
+        },
+        {
+          "station": "A659",
+          "missing_from_candidate": true
+        },
+        {
+          "station": "A450",
+          "missing_from_candidate": true
+        },
+        {
+          "station": "A889",
+          "reasons": [
+            {
+              "month": "10",
+              "variable": "temp",
+              "previous_hours": 368,
+              "candidate_hours": 267
+            }
+          ]
+        },
+        {
+          "station": "A842",
+          "reasons": [
+            {
+              "month": "10",
+              "variable": "rad",
+              "previous_hours": 110,
+              "candidate_hours": 0
+            }
+          ]
+        },
+        {
+          "station": "A366",
+          "reasons": [
+            {
+              "month": "9",
+              "variable": "temp",
+              "previous_hours": 198,
+              "candidate_hours": 170
+            },
+            {
+              "month": "9",
+              "variable": "rh",
+              "previous_hours": 198,
+              "candidate_hours": 171
+            },
+            {
+              "month": "9",
+              "variable": "press",
+              "previous_hours": 198,
+              "candidate_hours": 171
+            },
+            {
+              "month": "9",
+              "variable": "rad",
+              "previous_hours": 167,
+              "candidate_hours": 141
+            },
+            {
+              "month": "9",
+              "variable": "wind",
+              "previous_hours": 198,
+              "candidate_hours": 171
+            },
+            {
+              "month": "10",
+              "variable": "temp",
+              "previous_hours": 254,
+              "candidate_hours": 0
+            },
+            {
+              "month": "10",
+              "variable": "rh",
+              "previous_hours": 254,
+              "candidate_hours": 0
+            },
+            {
+              "month": "10",
+              "variable": "press",
+              "previous_hours": 253,
+              "candidate_hours": 0
+            },
+            {
+              "month": "10",
+              "variable": "rad",
+              "previous_hours": 145,
+              "candidate_hours": 0
+            },
+            {
+              "month": "10",
+              "variable": "wind",
+              "previous_hours": 252,
+              "candidate_hours": 0
+            }
+          ]
+        },
+        {
+          "station": "A335",
+          "reasons": [
+            {
+              "month": "10",
+              "variable": "wind",
+              "previous_hours": 193,
+              "candidate_hours": 0
+            }
+          ]
+        },
+        {
+          "station": "A054",
+          "reasons": [
+            {
+              "month": "10",
+              "variable": "rad",
+              "previous_hours": 473,
+              "candidate_hours": 438
+            }
+          ]
+        }
+      ]
     }
   ],
-  "checked_utc": "2026-12-03T13:38:02.195097+00:00",
+  "checked_utc": "2026-12-04T19:49:39.491240+00:00",
   "last_success_utc": "2026-12-03T13:37:09.164890+00:00",
-  "status": "ok"
+  "status": "error"
 }
