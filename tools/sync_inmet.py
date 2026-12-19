@@ -208,7 +208,7 @@ def sync_years(years, force=False):
     status=copy.deepcopy(old)
     entries={int(x["year"]):x for x in old.get("years",[])}
     last_success=old.get("last_success_utc") or old.get("updated_utc")
-    failed=[];changed=False
+    failed=[];preserved=[];changed=False
     for year in sorted(set(years)):
         if year<2000 or year>dt.datetime.now(dt.timezone.utc).year:raise ValueError("Ano inválido")
         checked=utcnow();previous=entries.get(year,{"year":year})
@@ -222,7 +222,14 @@ def sync_years(years, force=False):
             # The hash was stored only after a full successful processing/publication.
             # If unchanged, skip CSV expansion, statistics and station-file rewrites.
             if not force and sha==previous.get("rejected_source_sha256"):
-                raise RegressionError(previous.get("regressions",[]))
+                # Mesmo arquivo do INMET que já foi recusado por regressão: nada novo a
+                # avaliar. Os dados anteriores seguem preservados e a recusa já foi
+                # sinalizada na primeira vez; não repetir o alarme todos os dias.
+                entry.update(status="regression_preserved",last_check_ok=True,error="RegressionError")
+                preserved.append(year)
+                print(json.dumps({"year":year,"status":"regression_preserved","note":"arquivo do INMET inalterado desde a recusa"}),flush=True)
+                entries[year]=entry
+                continue
             if not force and sha==previous.get("source_sha256"):
                 entry.update(status="unchanged",last_check_ok=True,last_success_utc=checked)
             else:
@@ -267,7 +274,7 @@ def sync_years(years, force=False):
     if changed:
         write_if_changed(stations_path,sorted(catalog.values(),key=lambda x:(x.get("uf") or "",x.get("name") or x["id"])))
         write_if_changed(ASSETS/"years.json",{"years":sorted({y for x in catalog.values() for y in x.get("years",[])})})
-    status.update(checked_utc=utcnow(),last_success_utc=last_success,status="error" if failed else "ok",years=[entries[y] for y in sorted(entries)])
+    status.update(checked_utc=utcnow(),last_success_utc=last_success,status="error" if failed else ("regression_preserved" if preserved else "ok"),years=[entries[y] for y in sorted(entries)])
     write_if_changed(status_path,status,pretty=True)
     return failed
 
