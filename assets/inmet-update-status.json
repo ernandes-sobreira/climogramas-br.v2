@@ -239,10 +239,10 @@
       "source_sha256": "e50640dee9556273fcdf02874fc88518c5a82a377e3780eb0fcdf202cb9006fd",
       "processed_utc": "2026-11-06T18:09:32.114103+00:00",
       "last_success_utc": "2026-12-03T13:37:09.164890+00:00",
-      "checked_utc": "2026-12-19T15:57:39.970923+00:00",
-      "status": "error",
+      "checked_utc": "2026-12-20T16:14:56.139262+00:00",
+      "status": "regression_preserved",
       "last_check_ok": false,
-      "error": "RuntimeError",
+      "error": "RegressionError",
       "rejected_source_sha256": "8fd87317d9367402472c2326fba452e00ece8910fb449f162706b3f7561723e0",
       "regressions": [
         {
@@ -579,7 +579,7 @@
       ]
     }
   ],
-  "checked_utc": "2026-12-19T15:57:43.006865+00:00",
+  "checked_utc": "2026-12-20T16:16:04.696907+00:00",
   "last_success_utc": "2026-12-03T13:37:09.164890+00:00",
   "status": "error"
 }
