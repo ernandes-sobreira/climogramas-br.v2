@@ -64,7 +64,41 @@ class SyncTest(unittest.TestCase):
         with zipfile.ZipFile(out,'w')as z:z.writestr('INMET_MT_A001_TESTE.csv','\n'.join(csv.splitlines()[:7])+'\n')
         truncated=out.getvalue();self.assertEqual(self.sync(truncated),[self.year]);self.assertEqual(target.read_bytes(),before)
         state=self.state()['years'][0];self.assertEqual(state['status'],'regression_preserved');self.assertEqual(state['source_sha256'],oldsha);self.assertEqual(json.loads(target.read_text())['months'][0]['p'],744)
-        with mock.patch.object(mod,'process_year')as processing:self.sync(truncated);processing.assert_not_called()
+        before_state=self.state()
+        with mock.patch.object(mod,'process_year') as processing, mock.patch.object(mod,'utcnow',return_value='2099-01-02T00:00:00+00:00'):
+            self.assertEqual(self.sync(truncated),[])
+            processing.assert_not_called()
+        after=self.state()
+        self.assertEqual(after['status'],'regression_preserved')
+        self.assertEqual(after['known_regression_years'],[self.year])
+        self.assertEqual(after['failed_years'],[])
+        self.assertFalse(after['years'][0]['last_check_ok'])
+        self.assertEqual(after['years'][0]['regressions'],before_state['years'][0]['regressions'])
+        self.assertEqual(after['years'][0]['rejected_source_sha256'],before_state['years'][0]['rejected_source_sha256'])
+        self.assertEqual(after['last_success_utc'],before_state['last_success_utc'])
+        self.assertEqual(after['years'][0]['last_success_utc'],before_state['years'][0]['last_success_utc'])
+        self.assertEqual(after['years'][0]['processed_utc'],before_state['years'][0]['processed_utc'])
+        self.assertEqual(after['years'][0]['checked_utc'],'2099-01-02T00:00:00+00:00')
+        self.assertEqual(target.read_bytes(),before)
+        # The same rejected ZIP must still be revalidated on explicit force.
+        self.assertEqual(self.sync(truncated,force=True),[self.year])
+        # Novel regressions are not suppressed by an earlier quarantine.
+        changed=io.BytesIO(truncated)
+        with zipfile.ZipFile(changed,'a') as z:z.comment=b'changed archive'
+        self.assertEqual(self.sync(changed.getvalue()),[self.year])
+        self.assertEqual(self.state()['status'],'error')
+        self.assertEqual(self.state()['failed_years'],[self.year])
+        self.assertEqual(target.read_bytes(),before)
+        # A corrected ZIP is automatically processed and clears the quarantine.
+        repaired=io.BytesIO(self.raw)
+        with zipfile.ZipFile(repaired,'a') as z:z.comment=b'corrected archive'
+        self.assertEqual(self.sync(repaired.getvalue()),[])
+        after=self.state()
+        self.assertEqual(after['status'],'ok')
+        self.assertEqual(after['known_regression_years'],[])
+        self.assertEqual(after['years'][0]['status'],'updated')
+        self.assertNotIn('rejected_source_sha256',after['years'][0])
+        self.assertEqual(after['years'][0]['source_sha256'],hashlib.sha256(repaired.getvalue()).hexdigest())
     def test_station_missing_from_valid_zip_quarantines_year(self):
         self.sync();target=self.assets/f'data/A001/{self.year}.json';other=self.assets/f'data/A002/{self.year}.json';other.parent.mkdir();other.write_bytes(target.read_bytes())
         before=target.read_bytes();self.assertEqual(self.sync(force=True),[self.year]);self.assertEqual(target.read_bytes(),before);self.assertTrue(any(x.get('station')=='A002' and x.get('missing_from_candidate') for x in self.state()['years'][0]['regressions']))
@@ -92,6 +126,19 @@ class DownloadRetryTest(unittest.TestCase):
   with mock.patch.object(mod.urllib.request,'urlopen',side_effect=TimeoutError()) as op, mock.patch.object(mod.time,'sleep') as sleep:
    with self.assertRaises(TimeoutError):mod.download(2022)
    self.assertEqual(op.call_count,2);sleep.assert_called_once_with(10)
+ def test_temporary_dns_retries(self):
+  err=mod.urllib.error.URLError(mod.socket.gaierror(mod.socket.EAI_AGAIN,'temporary DNS'))
+  with mock.patch.object(mod.urllib.request,'urlopen',side_effect=[err,self.response()]) as op, mock.patch.object(mod.time,'sleep') as sleep:
+   self.assertTrue(mod.download(2022));self.assertEqual(op.call_count,2);sleep.assert_called_once_with(10)
+ def test_connection_reset_retries(self):
+  err=mod.urllib.error.URLError(ConnectionResetError(mod.errno.ECONNRESET,'reset'))
+  with mock.patch.object(mod.urllib.request,'urlopen',side_effect=[err,self.response()]) as op, mock.patch.object(mod.time,'sleep') as sleep:
+   self.assertTrue(mod.download(2022));self.assertEqual(op.call_count,2);sleep.assert_called_once_with(10)
+ def test_forbidden_never_retries(self):
+  err=mod.urllib.error.HTTPError('https://portal.inmet.gov.br',403,'forbidden',{},None)
+  with mock.patch.object(mod.urllib.request,'urlopen',side_effect=err) as op, mock.patch.object(mod.time,'sleep') as sleep:
+   with self.assertRaises(mod.urllib.error.HTTPError):mod.download(2022)
+   self.assertEqual(op.call_count,1);sleep.assert_not_called()
  def test_invalid_zip_no_retry(self):
   response=self.response();response.__enter__.return_value.read.return_value=b'not zip'
   with mock.patch.object(mod.urllib.request,'urlopen',return_value=response) as op, mock.patch.object(mod.time,'sleep') as sleep:

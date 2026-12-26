@@ -7,6 +7,9 @@ import argparse
 import calendar
 import datetime as dt
 import hashlib
+import errno
+import socket
+import http.client
 import importlib.util
 import io
 import math
@@ -39,6 +42,21 @@ legacy.parse_date_time = parse_date_time
 URL = "https://portal.inmet.gov.br/uploads/dadoshistoricos/{year}.zip"
 CODE_RE = re.compile(r"^[A-Z]\d{3,4}$")
 
+def is_transient_download_error(exc):
+    """Retry only bounded, temporary transport failures; never retry access denials."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code in (429, 502, 503, 504)
+    reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+    if isinstance(reason, (TimeoutError, ConnectionError, http.client.IncompleteRead)):
+        return True
+    if isinstance(reason, socket.gaierror):
+        return reason.errno == socket.EAI_AGAIN
+    return isinstance(reason, OSError) and reason.errno in (
+        errno.ETIMEDOUT, errno.ECONNRESET, errno.ECONNABORTED,
+        errno.ECONNREFUSED, errno.ENETUNREACH, errno.EHOSTUNREACH,
+    )
+
+
 def download(year):
     req = urllib.request.Request(URL.format(year=year), headers={"User-Agent":"ClimogramasBR-UNEMAT/1.0 (public academic analysis)"})
     for attempt in range(2):
@@ -46,13 +64,8 @@ def download(year):
             with urllib.request.urlopen(req, timeout=180) as response:
                 data = response.read(320_000_001)
             break
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:
-            transient = (
-                isinstance(exc, urllib.error.HTTPError) and exc.code in (429,502,503,504)
-                or isinstance(exc, TimeoutError)
-                or isinstance(exc, urllib.error.URLError) and isinstance(exc.reason, TimeoutError)
-            )
-            if not transient or attempt == 1:
+        except (urllib.error.URLError, OSError, http.client.IncompleteRead) as exc:
+            if not is_transient_download_error(exc) or attempt == 1:
                 raise
             time.sleep(10)
     if len(data)>320_000_000 or not zipfile.is_zipfile(io.BytesIO(data)):
@@ -208,7 +221,7 @@ def sync_years(years, force=False):
     status=copy.deepcopy(old)
     entries={int(x["year"]):x for x in old.get("years",[])}
     last_success=old.get("last_success_utc") or old.get("updated_utc")
-    failed=[];changed=False
+    failed=[];known_regressions=[];changed=False
     for year in sorted(set(years)):
         if year<2000 or year>dt.datetime.now(dt.timezone.utc).year:raise ValueError("Ano inválido")
         checked=utcnow();previous=entries.get(year,{"year":year})
@@ -222,7 +235,14 @@ def sync_years(years, force=False):
             # The hash was stored only after a full successful processing/publication.
             # If unchanged, skip CSV expansion, statistics and station-file rewrites.
             if not force and sha==previous.get("rejected_source_sha256"):
-                raise RegressionError(previous.get("regressions",[]))
+                # The identical ZIP is still unsafe; do not parse or promote it.
+                # A previously recorded rejection is a warning, not a new failure.
+                # Keep the accepted SHA, regression details and last success unchanged.
+                entry.update(status="regression_preserved",last_check_ok=False,error="RegressionError")
+                known_regressions.append(year)
+                print(f"::warning title=INMET {year} em quarentena::Mesmo arquivo rejeitado anteriormente; dados validados preservados. Não houve atualização de dados.",flush=True)
+                entries[year]=entry
+                continue
             if not force and sha==previous.get("source_sha256"):
                 entry.update(status="unchanged",last_check_ok=True,last_success_utc=checked)
             else:
@@ -267,7 +287,12 @@ def sync_years(years, force=False):
     if changed:
         write_if_changed(stations_path,sorted(catalog.values(),key=lambda x:(x.get("uf") or "",x.get("name") or x["id"])))
         write_if_changed(ASSETS/"years.json",{"years":sorted({y for x in catalog.values() for y in x.get("years",[])})})
-    status.update(checked_utc=utcnow(),last_success_utc=last_success,status="error" if failed else "ok",years=[entries[y] for y in sorted(entries)])
+    # A warning must remain visible to consumers. Only newly detected regressions
+    # or real execution failures return a nonzero exit; known quarantine is not OK.
+    run_status="error" if failed else ("regression_preserved" if known_regressions else "ok")
+    status.update(checked_utc=utcnow(),last_success_utc=last_success,status=run_status,
+                  failed_years=failed,known_regression_years=known_regressions,
+                  years=[entries[y] for y in sorted(entries)])
     write_if_changed(status_path,status,pretty=True)
     return failed
 

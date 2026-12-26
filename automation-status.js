@@ -7,7 +7,12 @@ async function refresh(){
  const el=document.getElementById('automationStatus');if(!el)return;
  const [ana,inmet,recent,monthly]=await Promise.all([read('ana/status.json'),read('inmet-update-status.json'),read('ana/recent/status.json'),read('ana/monthly-status.json')]);
  const parts=[];
- if(inmet)parts.push(`INMET: ${inmet.status||'verificado'}; verificação ${inmet.checked_utc||inmet.updated_utc||'não informada'}.`);
+ if(inmet){
+  const states={ok:'consulta concluída',regression_preserved:'fonte em quarentena; dados anteriores preservados',error:'falha na consulta ou validação; dados anteriores preservados'};
+  const warningYears=inmet.known_regression_years||[];
+  const warning=warningYears.length?` Arquivo rejeitado sem alteração: ${warningYears.join(', ')}.`:'';
+  parts.push(`INMET: ${states[inmet.status]||inmet.status||'verificado'}; última tentativa ${inmet.checked_utc||inmet.updated_utc||'não informada'}. Última consulta válida ${inmet.last_success_utc||'não informada'}.${warning} As datas das medições podem ser anteriores.`);
+ }
  if(ana)parts.push(`ANA histórica: ${ana.catalog_ufs_available||0}/27 catálogos estaduais persistidos; ${ana.tasks_with_usable_observations??0} tarefas com observações válidas, de ${ana.task_count||0} tarefas na fila. Última execução ${ana.last_run_utc||'não informada'}.`);
  if(monthly)parts.push(`ANA pré-calculada: ${monthly.archive_useful_stations??'contagem em preparação'} estações com dados úteis; ${monthly.requests_this_run??0} consultas no último lote, ${monthly.success_this_run??0} respostas válidas. Coleta ${monthly.last_run_utc||'não informada'}. Carga nacional ainda por etapas.`);
  if(monthly?.storage_limited)parts.push('Resumos ANA: limite de armazenamento atingido; acervo anterior preservado e expansão pendente.');
