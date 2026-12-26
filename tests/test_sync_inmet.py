@@ -64,7 +64,8 @@ class SyncTest(unittest.TestCase):
         with zipfile.ZipFile(out,'w')as z:z.writestr('INMET_MT_A001_TESTE.csv','\n'.join(csv.splitlines()[:7])+'\n')
         truncated=out.getvalue();self.assertEqual(self.sync(truncated),[self.year]);self.assertEqual(target.read_bytes(),before)
         state=self.state()['years'][0];self.assertEqual(state['status'],'regression_preserved');self.assertEqual(state['source_sha256'],oldsha);self.assertEqual(json.loads(target.read_text())['months'][0]['p'],744)
-        with mock.patch.object(mod,'process_year')as processing:self.sync(truncated);processing.assert_not_called()
+        with mock.patch.object(mod,'process_year')as processing:self.assertEqual(self.sync(truncated),[]);processing.assert_not_called()
+        state=self.state();self.assertEqual(state['years'][0]['status'],'regression_preserved');self.assertEqual(state['status'],'regression_preserved');self.assertEqual(target.read_bytes(),before)
     def test_station_missing_from_valid_zip_quarantines_year(self):
         self.sync();target=self.assets/f'data/A001/{self.year}.json';other=self.assets/f'data/A002/{self.year}.json';other.parent.mkdir();other.write_bytes(target.read_bytes())
         before=target.read_bytes();self.assertEqual(self.sync(force=True),[self.year]);self.assertEqual(target.read_bytes(),before);self.assertTrue(any(x.get('station')=='A002' and x.get('missing_from_candidate') for x in self.state()['years'][0]['regressions']))
