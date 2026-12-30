@@ -239,7 +239,7 @@
       "source_sha256": "e50640dee9556273fcdf02874fc88518c5a82a377e3780eb0fcdf202cb9006fd",
       "processed_utc": "2026-11-06T18:09:32.114103+00:00",
       "last_success_utc": "2026-12-03T13:37:09.164890+00:00",
-      "checked_utc": "2026-12-29T18:57:28.497044+00:00",
+      "checked_utc": "2026-12-30T18:35:39.760853+00:00",
       "status": "regression_preserved",
       "last_check_ok": false,
       "error": "RegressionError",
@@ -579,7 +579,7 @@
       ]
     }
   ],
-  "checked_utc": "2026-12-29T18:58:17.050416+00:00",
+  "checked_utc": "2026-12-30T18:36:50.250276+00:00",
   "last_success_utc": "2026-12-03T13:37:09.164890+00:00",
   "status": "regression_preserved",
   "failed_years": [],
