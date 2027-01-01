@@ -577,13 +577,22 @@
           ]
         }
       ]
+    },
+    {
+      "year": 2027,
+      "processed_utc": "2026-11-25T20:31:36.344549+00:00",
+      "last_success_utc": "2026-11-25T20:31:36.344549+00:00",
+      "checked_utc": "2027-01-01T18:56:30.415767+00:00",
+      "status": "error",
+      "last_check_ok": false,
+      "error": "HTTPError"
     }
   ],
-  "checked_utc": "2026-12-31T18:54:58.620406+00:00",
+  "checked_utc": "2027-01-01T18:56:32.168988+00:00",
   "last_success_utc": "2026-12-03T13:37:09.164890+00:00",
-  "status": "regression_preserved",
-  "failed_years": [],
-  "known_regression_years": [
-    2026
-  ]
+  "status": "error",
+  "failed_years": [
+    2027
+  ],
+  "known_regression_years": []
 }
